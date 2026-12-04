@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>VharComic</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body oncontextmenu="return false">
+<!-- Splash loading (v1.5, v1.21-dev): video avatar Hero "waking" (stretching)
+     dari muse.ai — MP4 8 detik, main SATU putaran penuh (tanpa loop) —
+     tampil saat aplikasi dibuka sementara Beranda mengambil data API.
+     Splash baru hilang bila video selesai DAN data siap (app.js:
+     hideSplash/tryHideSplash); skrip inline di bawah hanya pengaman
+     bila app.js gagal dimuat (15 detik). -->
+<div id="splash">
+  <div class="splash-inner">
+    <video id="splash-video" src="hero-waking.mp4" poster="hero-waking-poster.jpg" preload="auto" autoplay muted playsinline onerror="splashVideoFallback()"></video>
+    <img id="splash-img" src="avatar.png" alt="" hidden>
+    <div class="splash-title">VharComic Dev</div>
+    <div class="splash-sub">Memuat komik terbaru…</div>
+  </div>
+</div>
+<script>
+window.__splashFailsafe = setTimeout(function () {
+  var s = document.getElementById('splash');
+  if (s) s.style.display = 'none';
+}, 15000);
+</script>
+
+<!-- Popup info (v1.5, teks pengumuman v1.11): muncul setelah splash hilang. -->
+<div id="info-popup" class="hidden" role="dialog" aria-modal="true">
+  <div class="popup-card">
+    <button class="popup-x" onclick="closeInfoPopup(false)" aria-label="Tutup">×</button>
+    <img class="popup-poster" src="popup-poster-vharcomic.webp" alt="VharComic">
+    <h2>Pengumuman</h2>
+    <p class="popup-body">Tanpa iklan, tanpa biaya langganan, 100% sepenuhnya gratis. Penting, aplikasinya masih versi prototipe, ya... perlu banyak waktu untuk bisa dikatakan sempurna, yang terpenting, usable.<br><br>Info lebih lanjut hubungi kami di <a href="#" onclick="openExternal(TELEGRAM_URL);return false;" style="color:var(--accent2);font-weight:600">Telegram</a>.<br><br>— Aplikasi dibangun oleh AI by Hero.</p>
+    <button class="btn block" onclick="closeInfoPopup(false)">Tutup</button>
+    <button class="link-btn popup-snooze" onclick="closeInfoPopup(true)">Jangan tampilkan lagi selama 24 jam</button>
+  </div>
+</div>
+
+<!-- Popup force update (0.4-dev): muncul bila /api/v1/app/comic/latest punya
+     version_code lebih baru — tidak bisa ditutup, satu-satunya aksi
+     adalah membuka halaman /app untuk mengunduh versi baru. -->
+<div id="update-popup" class="hidden" role="dialog" aria-modal="true">
+  <div class="popup-card">
+    <img class="popup-poster" src="popup-poster-vharcomic.webp" alt="VharComic">
+    <h2>Pembaruan Wajib</h2>
+    <p class="popup-body">Versi baru tersedia: <b id="update-ver">…</b><br><span id="update-changelog">Memuat info versi terbaru…</span></p>
+    <button class="btn block" id="update-btn" onclick="openExternal(SITE_URL + '/app')">Unduh Versi Baru</button>
+    <p class="popup-snooze small muted">Versi lama tidak bisa dipakai sampai diperbarui.</p>
+  </div>
+</div>
+
+<header id="app-header">
+  <a class="logo" href="#/home"><img class="logo-mark" src="avatar.png" alt=""><span class="logo-text">VharComic</span><span class="dev-badge">DEV</span></a>
+  <a href="#/account" id="key-dot-link" title="Akun"><span id="key-dot" class="key-dot off"></span></a>
+</header>
+
+<main id="view"></main>
+
+<nav id="bottom-nav">
+  <a href="#/home" data-nav="home"><span class="nav-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></svg></span><span>Beranda</span></a>
+  <a href="#/search" data-nav="search"><span class="nav-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></span><span>Cari</span></a>
+  <a href="#/browse" data-nav="browse"><span class="nav-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"/></svg></span><span>Jelajah</span></a>
+  <a href="#/history" data-nav="history"><span class="nav-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg></span><span>Riwayat</span></a>
+  <a href="#/settings" data-nav="settings"><span class="nav-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.08a1.7 1.7 0 0 0-1.03-1.56 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.08A1.7 1.7 0 0 0 4.6 8.94a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34h.01A1.7 1.7 0 0 0 10 3.02V3a2 2 0 1 1 4 0v.08a1.7 1.7 0 0 0 1.03 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87v.01c.26.66.85 1.12 1.56 1.03H21a2 2 0 1 1 0 4h-.08a1.7 1.7 0 0 0-1.52 1.96z"/></svg></span><span>Pengaturan</span></a>
+</nav>
+
+<div id="toast"></div>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+# Build outputs — never committed
+*.apk
+*.idsig
+build/
+# Signing key — never committed
+*.keystore
+# Local noise
+*.log
+.DS_Store
